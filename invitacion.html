@@ -21,7 +21,6 @@ h2{font:400 44px/1.2 'Great Vibes',cursive;color:var(--negro);margin-bottom:14px
 .count b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
 input::placeholder{color:#4a3a2a}
 #portada{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#efe2cc;padding:20px}
-#player iframe{width:100%;height:220px;border:0;border-radius:14px;margin-top:16px}
 .btn{display:inline-block;background:var(--claro);color:var(--negro);border:0;border-radius:40px;padding:14px 28px;font:700 17px Outfit,sans-serif;text-decoration:none;cursor:pointer;margin-top:14px}
 .btn.alt{background:transparent;border:2px solid var(--marron);color:var(--negro)}
 .beige{display:inline-flex;align-items:center;gap:10px;margin-top:14px;font-weight:500}
@@ -51,8 +50,8 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--marron);
   <div class="num">15</div>
   <h1>Mía</h1>
   <p style="margin-top:18px;font-weight:500">Sábado 20 de marzo de 2027</p>
-  <div><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=2Vv-BfVoq4g">🎵 ¿No suena? Abrir en YouTube</a></div>
-  <div id="player"></div>
+  <audio id="pista" src="cancion.mp3" loop preload="auto"></audio>
+  <div><button class="btn alt" id="sonido" hidden>🔇 Pausar música</button></div>
 </section>
 <section>
   <h2>Falta cada vez menos</h2>
@@ -101,12 +100,10 @@ const FIESTA=new Date("2027-03-20T20:30:00-03:00");
 // La música arranca con el toque que abre la invitación
 $("abrir").onclick=()=>{
   $("portada").remove();
-  const f=document.createElement("iframe");
-  f.src="https://www.youtube.com/embed/2Vv-BfVoq4g?autoplay=1&playsinline=1";
-  f.allow="autoplay; encrypted-media";f.title="Perfect, de Ed Sheeran";
-  f.referrerPolicy="strict-origin-when-cross-origin";
-  $("player").appendChild(f);
+  $("pista").play().then(()=>{$("sonido").hidden=false}).catch(()=>{});
 };
+$("sonido").onclick=()=>{const m=$("pista");
+  if(m.paused){m.play();$("sonido").textContent="🔇 Pausar música"}else{m.pause();$("sonido").textContent="🎵 Poner música"}};
 function tick(){let t=Math.max(0,Math.floor((FIESTA-Date.now())/1000));
 $("d").textContent=Math.floor(t/86400);$("h").textContent=Math.floor(t/3600)%24;$("m").textContent=Math.floor(t/60)%60;$("s").textContent=t%60}
 tick();setInterval(tick,1000);
