@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fotos de los 15 de Mía</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f2efff;font:300 17px/1.5 Outfit,system-ui,sans-serif;text-align:center;background:#1c0f36 radial-gradient(circle at 50% 0,#6a3ab5,transparent 520px) no-repeat}
+main{max-width:640px;margin:auto;padding:30px 12px 110px}
+header p{margin:0;letter-spacing:.05em}
+h1{color:#ff5fa8;font:400 66px/1.15 'Great Vibes',cursive;margin:4px 0 20px}
+.btn{display:inline-block;background:#ff5fa8;color:#1c0f36;border:0;border-radius:40px;padding:14px 22px;font:700 16px Outfit,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px #0007}
+.alt{background:#c3adff}
+#entrada{background:#ffffff12;border:1px solid #c3adff55;border-radius:24px;padding:24px 18px}
+input[type=password]{width:100%;padding:14px;margin-bottom:14px;border-radius:14px;border:1px solid #c3adff;background:#2f1a58;color:#fff;font:inherit;text-align:center}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+label:focus-within,button:focus-visible{outline:3px solid #fff}
+.barra{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px 8px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#1c0f36 45%)}
+#cuenta{color:#c3adff;font-weight:500}
+#galeria{columns:2;column-gap:8px;margin-top:12px}
+@media(min-width:520px){#galeria{columns:3}}
+#galeria button{display:block;width:100%;padding:0;margin:0 0 8px;border:0;background:#2f1a58;border-radius:14px;overflow:hidden;cursor:pointer;break-inside:avoid;animation:entra .5s}
+#galeria img{display:block;width:100%}
+@keyframes entra{from{opacity:0;transform:scale(.9)}}
+#visor{position:fixed;inset:0;z-index:2;background:#0d0619f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+#visor img{max-width:100%;max-height:75vh;border-radius:14px}
+#aviso{position:fixed;left:12px;right:12px;bottom:84px;z-index:3;margin:0;font-weight:500;text-shadow:0 2px 6px #000}
+.link{background:none;border:0;color:#c3adff;text-decoration:underline;margin-top:24px;font:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#galeria button{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><p>📸 El álbum de la noche</p><h1>Los 15 de Mía</h1></header>
+<form id="entrada">
+  <p>Ingresá la clave de la fiesta</p>
+  <input type="password" id="clave" required aria-label="Clave de la fiesta">
+  <button class="btn">Entrar</button>
+</form>
+<div id="portal" hidden>
+  <p id="cuenta">Todavía no hay fotos. ¡Subí la primera!</p>
+  <div id="galeria"></div>
+  <button class="link" id="salir">Salir</button>
+  <div class="barra">
+    <label class="btn">📷 Sacar foto<input type="file" accept="image/*" capture="environment"></label>
+    <label class="btn alt">🖼️ Galería<input type="file" accept="image/*" multiple></label>
+  </div>
+</div>
+<div id="visor" hidden>
+  <img id="grande" alt="Foto ampliada">
+  <div><button class="btn alt" id="cerrar">Cerrar</button> <button class="btn" id="borrar" hidden>🗑️ Borrar</button></div>
+</div>
+<p id="aviso" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// COMPLETAR con los datos de tu proyecto de Supabase
+const URL_PROYECTO="https://benyknujyywfhhsicaao.supabase.co";
+const CLAVE_PUBLICA="sb_publishable_MkKgtovtVg4wridVeu4SmA_DYH7ZJJf";
+const USUARIO="invitados@mia15.com";   // el usuario compartido que creás en Supabase
+
+const ADMIN="admin@mia15.com";       // usuario que además puede borrar
+let esAdmin=false,actual=null,reloj;
+const sb=supabase.createClient(URL_PROYECTO,CLAVE_PUBLICA);
+const fotos=()=>sb.storage.from("fotos");
+const $=id=>document.getElementById(id);
+const aviso=t=>$("aviso").textContent=t;
+const vistas=new Map();
+function contar(){const n=vistas.size;$("cuenta").textContent=n?(n===1?"1 foto":n+" fotos"):"Todavía no hay fotos. ¡Subí la primera!"}
+let cargando=false;
+
+async function cargar(){
+  if(cargando)return;cargando=true;
+  try{
+    let todas=[];
+    for(let desde=0;;desde+=100){
+      const {data,error}=await fotos().list("",{limit:100,offset:desde,sortBy:{column:"name",order:"asc"}});
+      if(error)throw error;
+      todas=todas.concat(data);
+      if(data.length<100)break;
+    }
+    const existentes=new Set(todas.map(f=>f.name));
+    for(const [n,el] of vistas)if(!existentes.has(n)){el.remove();vistas.delete(n)}
+    const nuevas=todas.map(f=>f.name).filter(n=>n.endsWith("_m.jpg")&&!vistas.has(n));
+    if(nuevas.length){
+      const {data,error}=await fotos().createSignedUrls(nuevas.flatMap(n=>[n,n.replace("_m.jpg",".jpg")]),60*60*24);
+      if(error)throw error;
+      nuevas.forEach((nombre,i)=>{
+        const mini=data[i*2].signedUrl,grande=data[i*2+1].signedUrl;
+        if(!mini||!grande)return;
+        const boton=document.createElement("button"),img=document.createElement("img");
+        img.src=mini;img.loading="lazy";img.alt="Foto de la fiesta";
+        boton.appendChild(img);
+        boton.onclick=()=>{actual=nombre;$("grande").src=grande;$("visor").hidden=false;aviso("")};
+        $("galeria").prepend(boton);vistas.set(nombre,boton);
+      });
+    }
+    contar();
+  }catch(e){aviso("No se pudo actualizar. Reintentando…")}
+  cargando=false;
+}
+
+// Achica la foto antes de subirla (ahorra datos y espacio)
+async function achicar(archivo,max){
+  const img=await createImageBitmap(archivo);
+  const k=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");
+  c.width=img.width*k;c.height=img.height*k;
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.8));
+}
+
+document.querySelectorAll("input[type=file]").forEach(input=>input.onchange=async()=>{
+  const lista=[...input.files];let ok=0;
+  for(const [i,archivo] of lista.entries()){
+    aviso(`Subiendo ${i+1} de ${lista.length}…`);
+    try{
+      const base=`${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+      // primero la grande y después la miniatura, que es la que hace aparecer la foto
+      for(const [sufijo,max] of [[".jpg",1600],["_m.jpg",360]]){
+        const {error}=await fotos().upload(base+sufijo,await achicar(archivo,max),{contentType:"image/jpeg"});
+        if(error)throw error;
+      }
+      ok++;
+    }catch(e){console.error(e)}
+  }
+  input.value="";
+  aviso(ok===lista.length?"¡Listo! 🎉":`Se subieron ${ok} de ${lista.length}. Probá de nuevo con las que faltan.`);
+  cargar();
+});
+
+$("cerrar").onclick=()=>{$("visor").hidden=true};
+$("borrar").onclick=async()=>{
+  if(!confirm("¿Borrar esta foto para todos?"))return;
+  const {data,error}=await fotos().remove([actual,actual.replace("_m.jpg",".jpg")]);
+  if(error||!data.length){aviso("No se pudo borrar.");return}
+  vistas.get(actual)?.remove();vistas.delete(actual);contar();
+  $("visor").hidden=true;aviso("Foto borrada");
+};
+function abrir(sesion){
+  esAdmin=sesion?.user?.email===ADMIN;$("borrar").hidden=!esAdmin;
+  $("entrada").hidden=true;$("portal").hidden=false;aviso("");
+  cargar();clearInterval(reloj);reloj=setInterval(cargar,10000);
+}
+$("salir").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("entrada").onsubmit=async e=>{
+  e.preventDefault();aviso("Entrando…");
+  let r;
+  for(const email of [USUARIO,ADMIN]){
+    r=await sb.auth.signInWithPassword({email,password:$("clave").value});
+    if(!r.error)break;
+  }
+  r.error?aviso("No se pudo entrar. Revisá la clave."):abrir(r.data.session);
+};
+sb.auth.getSession().then(({data})=>data.session&&abrir(data.session));
+</script>
+</body>
+</html>
