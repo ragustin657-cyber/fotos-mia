@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Los 15 de Mía</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#efe2cc;--caja:#e0c9a6;--marron:#8b5e3c;--claro:#c49a6c;--negro:#000}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fondo);color:var(--negro);font:300 17px/1.5 Outfit,sans-serif;text-align:center}
+main{max-width:460px;margin:auto;overflow:hidden}
+section{padding:40px 22px;border-bottom:1px solid #8b5e3c55}
+.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle at 50% 35%,#f8efe0,#d2b48c 90%)}
+.num{font-size:150px;font-weight:700;line-height:1;color:transparent;-webkit-text-stroke:2px var(--marron)}
+h1{font:400 110px/1 'Great Vibes',cursive;color:var(--negro);margin-top:-45px}
+h2{font:400 44px/1.2 'Great Vibes',cursive;color:var(--negro);margin-bottom:14px}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.count div{background:var(--caja);border-radius:14px;padding:12px 0;font-size:13px}
+.count b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+input::placeholder{color:#4a3a2a}
+#portada{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#efe2cc;padding:20px}
+#player iframe{width:100%;height:220px;border:0;border-radius:14px;margin-top:16px}
+.btn{display:inline-block;background:var(--claro);color:var(--negro);border:0;border-radius:40px;padding:14px 28px;font:700 17px Outfit,sans-serif;text-decoration:none;cursor:pointer;margin-top:14px}
+.btn.alt{background:transparent;border:2px solid var(--marron);color:var(--negro)}
+.beige{display:inline-flex;align-items:center;gap:10px;margin-top:14px;font-weight:500}
+.beige i{width:34px;height:34px;border-radius:50%;background:#d9c7a7;border:2px solid var(--negro);position:relative}
+.beige i:after{content:"";position:absolute;left:-4px;top:15px;width:42px;height:4px;background:#ff2e4d;transform:rotate(-45deg)}
+.velas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.vela{background:none;border:0;height:78px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.vela span{width:14px;height:22px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff,#ffc83d 45%,#ff6a00);box-shadow:0 0 18px #ffb43d;animation:f .5s infinite alternate}
+.vela i{width:9px;height:42px;background:repeating-linear-gradient(45deg,var(--marron) 0 5px,#f8efe0 5px 10px);border-radius:3px;margin-top:3px}
+.vela.off span{background:none;box-shadow:none;animation:none}
+@keyframes f{to{transform:scale(.85,1.12)}}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--marron);background:#faf4e9;color:var(--negro);font:inherit;margin-top:10px}
+:focus-visible{outline:3px solid #000}
+.papel{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;animation:cae 2.8s linear forwards}
+@keyframes cae{to{transform:translateY(105vh) rotate(700deg)}}
+@media(prefers-reduced-motion:reduce){.vela span,.papel{animation:none}.papel{display:none}}
+</style>
+</head>
+<body>
+<div id="portada">
+  <h2>Los 15 de Mía</h2>
+  <button class="btn" id="abrir">💌 Abrir invitación</button>
+</div>
+<main>
+<section class="hero">
+  <p>Te invito a festejar</p>
+  <div class="num">15</div>
+  <h1>Mía</h1>
+  <p style="margin-top:18px;font-weight:500">Sábado 20 de marzo de 2027</p>
+  <div><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=2Vv-BfVoq4g">🎵 ¿No suena? Abrir en YouTube</a></div>
+  <div id="player"></div>
+</section>
+<section>
+  <h2>Falta cada vez menos</h2>
+  <div class="count" aria-label="Cuenta regresiva">
+    <div><b id="d">0</b>días</div><div><b id="h">0</b>horas</div><div><b id="m">0</b>min</div><div><b id="s">0</b>seg</div>
+  </div>
+</section>
+<section>
+  <h2>Cuándo y dónde</h2>
+  <p><b>20:30 hs</b></p>
+  <p><b>La Quinta Lucía</b><br>Guanacaste 1793, José C. Paz</p>
+  <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Guanacaste+1793%2C+Jos%C3%A9+C.+Paz%2C+Buenos+Aires">📍 Cómo llegar</a>
+</section>
+<section>
+  <h2>Dress code</h2>
+  <p>Elegante, con brillo si te animás ✨</p>
+  <div class="beige"><i aria-hidden="true"></i>Prohibido el beige</div>
+</section>
+<section>
+  <h2>Soplá las 15 velitas</h2>
+  <p id="estado">Tocá cada llama y pedí un deseo para Mía.</p>
+  <div class="velas" id="velas"></div>
+  <button class="btn alt" id="reset">Prender de nuevo</button>
+</section>
+<section>
+  <h2>Fotos de la fiesta</h2>
+  <p id="fotosTexto">El álbum se habilita pronto.</p>
+  <a class="btn" id="fotos" target="_blank" rel="noopener" hidden>📷 Subir y ver fotos</a>
+</section>
+<section>
+  <h2>Confirmá tu asistencia</h2>
+  <input id="nombre" placeholder="Tu nombre y apellido" aria-label="Tu nombre y apellido">
+  <input id="tema" placeholder="Un tema que no puede faltar" aria-label="Un tema que no puede faltar">
+  <a class="btn" id="wa" target="_blank" rel="noopener" href="https://wa.me/">Confirmar por WhatsApp</a>
+</section>
+<section><h2>¡Te espero!</h2></section>
+</main>
+<script>
+// Número que recibe las confirmaciones
+const NUMERO="5491151058784";
+const $=id=>document.getElementById(id);
+// Dirección del portal de fotos una vez publicado
+const FOTOS="https://ragustin657-cyber.github.io/fotos-mia/";
+if(FOTOS){$("fotos").href=FOTOS;$("fotos").hidden=false;$("fotosTexto").textContent="Sacá, subí y mirá las fotos de la noche."}
+const FIESTA=new Date("2027-03-20T20:30:00-03:00");
+// La música arranca con el toque que abre la invitación
+$("abrir").onclick=()=>{
+  $("portada").remove();
+  const f=document.createElement("iframe");
+  f.src="https://www.youtube.com/embed/2Vv-BfVoq4g?autoplay=1&playsinline=1";
+  f.allow="autoplay; encrypted-media";f.title="Perfect, de Ed Sheeran";
+  f.referrerPolicy="strict-origin-when-cross-origin";
+  $("player").appendChild(f);
+};
+function tick(){let t=Math.max(0,Math.floor((FIESTA-Date.now())/1000));
+$("d").textContent=Math.floor(t/86400);$("h").textContent=Math.floor(t/3600)%24;$("m").textContent=Math.floor(t/60)%60;$("s").textContent=t%60}
+tick();setInterval(tick,1000);
+
+let ctx;
+function audio(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();return ctx}
+function nota(f,dur=.5,vol=.15,tipo="triangle"){const c=audio(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur)}
+function confeti(){for(let k=0;k<90;k++){const e=document.createElement("div");e.className="papel";
+e.style.left=Math.random()*100+"vw";e.style.background=["#8b5e3c","#c49a6c","#d9c7a7","#5c3a21"][k%4];e.style.animationDelay=Math.random()+"s";
+document.body.appendChild(e);setTimeout(()=>e.remove(),4200)}}
+let quedan=15;
+for(let k=0;k<15;k++){const b=document.createElement("button");b.className="vela";b.setAttribute("aria-label","Apagar vela "+(k+1));b.innerHTML="<span></span><i></i>";
+b.onclick=()=>{if(b.classList.contains("off"))return;b.classList.add("off");quedan--;nota(500+(15-quedan)*50,.25);
+$("estado").textContent=quedan?"Quedan "+quedan+" velitas":"¡Deseo pedido! 🎉 Nos vemos el 20 de marzo.";
+if(!quedan){confeti();[523,659,784,1047].forEach((f,n)=>setTimeout(()=>nota(f,.8),n*140))}};$("velas").appendChild(b)}
+$("reset").onclick=()=>{quedan=15;document.querySelectorAll(".vela").forEach(v=>v.classList.remove("off"));$("estado").textContent="Tocá cada llama y pedí un deseo para Mía."};
+
+
+function link(){const n=$("nombre").value.trim(),t=$("tema").value.trim();
+let msg="¡Hola! Confirmo mi asistencia a los 15 de Mía el 20/03/2027 🎉";
+if(n)msg+="\nSoy: "+n;if(t)msg+="\nTema que no puede faltar: "+t;
+$("wa").href="https://wa.me/"+NUMERO+"?text="+encodeURIComponent(msg)}
+$("nombre").oninput=$("tema").oninput=link;link();
+</script>
+</body>
+</html>
